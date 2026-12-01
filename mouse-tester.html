@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mouse tester</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #242933;
+      color: #eceff4;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    header, .actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header { justify-content: space-between; }
+    h1 { margin: 0; }
+    h2 { font-size: 16px; color: #a3cbd7; }
+    button {
+      padding: 8px 16px;
+      border: 1px solid #657389;
+      border-radius: 8px;
+      background: #3b4252;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .45; cursor: default; }
+    #pad {
+      padding: 8px 20px 20px;
+      background: #2e3440;
+      border: 1px solid #596678;
+      border-radius: 14px;
+      user-select: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+    .tile {
+      padding: 12px;
+      border-radius: 8px;
+      background: #3b4252;
+    }
+    .tile strong, .tile small { display: block; }
+    .active { background: #8fbcbb; color: #172628; }
+    output { display: block; margin-top: 18px; color: #a3d9da; }
+    #recent {
+      padding-left: 24px;
+      max-height: 240px;
+      overflow: auto;
+      font: 14px/1.7 monospace;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mouse tester</h1>
+    <div class="actions">
+      <button id="save" disabled>Save log</button>
+      <button id="reset">Reset</button>
+    </div>
+  </header>
+
+  <p>Keep the pointer inside the test pad. To check the wheel click,
+     press the wheel straight down, hold it briefly, then release.</p>
+
+  <section id="pad" aria-label="Mouse test pad">
+    <h2>Buttons</h2>
+    <div class="grid" id="buttons"></div>
+    <h2>Scroll directions</h2>
+    <div class="grid" id="scroll"></div>
+    <output id="status">Waiting for input</output>
+  </section>
+
+  <h2>Recent events · newest first</h2>
+  <ul id="recent"></ul>
+
+  <script>
+    const byId = id => document.getElementById(id);
+    const pad = byId('pad');
+    const recent = byId('recent');
+    const save = byId('save');
+    const buttons = ['Left click', 'Wheel click', 'Right click', 'Back', 'Forward'];
+    const directions = ['Scroll left', 'Scroll right', 'Scroll up', 'Scroll down'];
+    const wheelUnits = ['pixels', 'lines', 'pages'];
+    const tiles = new Map();
+    const held = new Set();
+    const log = [];
+    let start = performance.now();
+
+    function addTile(name, group) {
+      const box = document.createElement('div');
+      const title = document.createElement('strong');
+      const count = document.createElement('small');
+      box.className = 'tile';
+      title.textContent = name;
+      count.textContent = '0';
+      box.append(title, count);
+      byId(group).append(box);
+      tiles.set(name, { box, count, total: 0, timer: 0 });
+    }
+
+    buttons.forEach(name => addTile(name, 'buttons'));
+    directions.forEach(name => addTile(name, 'scroll'));
+
+    function record(name, action, details = '') {
+      const elapsed = (performance.now() - start).toFixed(1);
+      const heldNames = [...held].join(', ') || 'none';
+      log.push([
+        log.length + 1, new Date().toISOString(), elapsed,
+        name, action, heldNames, details
+      ].join('\t'));
+
+      const row = document.createElement('li');
+      row.textContent = `${elapsed} ms · ${name} · ${action}`;
+      if (action === 'scroll' && held.size) {
+        row.textContent += ` · held: ${heldNames}`;
+      }
+      recent.prepend(row);
+      if (recent.children.length > 60) recent.lastElementChild.remove();
+      byId('status').textContent = row.textContent;
+      save.disabled = false;
+    }
+
+    function activate(name) {
+      const tile = tiles.get(name);
+      tile.total++;
+      tile.count.textContent = tile.total;
+      tile.box.classList.add('active');
+    }
+
+    function buttonName(number) {
+      return buttons[number] ?? `Button ${number}`;
+    }
+
+    pad.addEventListener('mousedown', event => {
+      event.preventDefault();
+      const name = buttonName(event.button);
+      if (!tiles.has(name)) addTile(name, 'buttons');
+      held.add(name);
+      activate(name);
+      record(name, 'pressed');
+    });
+
+    window.addEventListener('mouseup', event => {
+      const name = buttonName(event.button);
+      if (!held.delete(name)) return;
+      event.preventDefault();
+      tiles.get(name).box.classList.remove('active');
+      record(name, 'released');
+    });
+
+    for (const type of ['contextmenu', 'auxclick', 'click']) {
+      pad.addEventListener(type, event => event.preventDefault());
+    }
+
+    function flash(name) {
+      activate(name);
+      const tile = tiles.get(name);
+      clearTimeout(tile.timer);
+      tile.timer = setTimeout(() => tile.box.classList.remove('active'), 180);
+    }
+
+    pad.addEventListener('wheel', event => {
+      event.preventDefault();
+      const unit = wheelUnits[event.deltaMode] ?? 'unknown';
+      const x = event.deltaX;
+      const y = event.deltaY;
+      const names = [];
+      if (x) names.push(x < 0 ? 'Scroll left' : 'Scroll right');
+      if (y) names.push(y < 0 ? 'Scroll up' : 'Scroll down');
+      if (!names.length) return;
+      names.forEach(flash);
+      record(names.join(' + '), 'scroll', `dx=${x} dy=${y} unit=${unit}`);
+    }, { passive: false });
+
+    window.addEventListener('blur', () => {
+      if (!held.size) return;
+      record('Window', 'lost focus', 'Button tracking interrupted');
+      for (const name of held) tiles.get(name).box.classList.remove('active');
+      held.clear();
+    });
+
+    save.addEventListener('click', () => {
+      const header = 'Sequence\tTime (UTC)\tElapsed (ms)\tControl\tEvent\tHeld after event\tDetails';
+      const blob = new Blob([[header, ...log].join('\n') + '\n'], {
+        type: 'text/plain;charset=utf-8'
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `mouse-test-${new Date().toISOString().replace(/:/g, '-')}.txt`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    });
+
+    byId('reset').addEventListener('click', () => {
+      held.clear();
+      log.length = 0;
+      start = performance.now();
+      recent.replaceChildren();
+      for (const tile of tiles.values()) {
+        clearTimeout(tile.timer);
+        tile.total = 0;
+        tile.count.textContent = '0';
+        tile.box.classList.remove('active');
+      }
+      byId('status').textContent = 'Waiting for input';
+      save.disabled = true;
+    });
+  </script>
+</body>
+</html>
