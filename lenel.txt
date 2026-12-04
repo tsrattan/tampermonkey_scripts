@@ -1,0 +1,74 @@
+I am running Lenel OnGuard Alarm Monitoring inside Microsoft Azure Virtual Desktop (AVD) in a secure corporate environment.
+
+**Current problem:**
+
+- Lenel OnGuard does not retain my customised widgets, window layouts, event filters and workspace preferences between AVD login sessions.
+- Both "Save on Exit" and "Save Now" are enabled in Lenel.
+- Files saved on the AVD desktop also disappear after signing out and logging back in.
+- I suspect AVD is using a non-persistent Windows user profile or that FSLogix profile persistence is not functioning correctly.
+
+**My environment and restrictions:**
+
+- I do not have administrator privileges.
+- I am using a secure corporate laptop with restricted internet access.
+- No persistent network drives are available.
+- Clipboard and file transfer between the local laptop and AVD have not been confirmed.
+- Microsoft Teams is available inside AVD.
+- Teams → My files is available, and I have confirmed that files stored there persist between AVD sessions.
+- Microsoft Copilot is enabled.
+- All solutions must comply with corporate security policies and existing access permissions.
+
+**What I want to achieve:**
+
+I want to preserve my Lenel OnGuard widgets, window layouts, individual widget filters and workspace preferences so that I do not have to recreate them every time I log into AVD.
+
+Please help me investigate and develop a solution in the following stages:
+
+**Stage 1 – Diagnostics**
+
+1. Identify the installed Lenel OnGuard version.
+2. Determine exactly where this version stores user workspace settings, widgets, layouts and filters.
+3. Investigate relevant AppData folders, configuration files and user registry entries.
+4. Determine whether settings are stored locally, per user, per machine or in the OnGuard database.
+5. Check whether FSLogix is installed, enabled and functioning correctly using non-administrator commands.
+6. Determine whether the entire Windows user profile is non-persistent.
+
+**Stage 2 – Persistent storage**
+
+1. Determine whether Teams My files or corporate OneDrive can be accessed directly from Windows File Explorer or PowerShell.
+2. Determine whether approved workspace preferences can be stored there.
+3. Investigate whether Lenel has a built-in workspace export/import function that would be preferable to a custom script.
+
+**Stage 3 – Backup and restore solution**
+
+If permitted by corporate IT, help me develop two PowerShell scripts:
+
+- Save-Lenel.ps1: Backup only the necessary user workspace configuration.
+- Restore-Lenel.ps1: Restore the saved workspace preferences before launching Lenel.
+
+The scripts should:
+
+- Require no administrator privileges.
+- Work within existing corporate security restrictions.
+- Support manual upload and download through Teams My files if direct OneDrive access is unavailable.
+- Include error handling and logging.
+- Verify backup integrity.
+- Avoid overwriting existing configurations without creating a backup.
+- Exclude credentials, authentication tokens, database connection strings, operational security information, access control records and other sensitive data.
+- Not modify system-wide settings or bypass corporate security policies.
+
+**Stage 4 – Simplification**
+
+Once the backup and restore process has been tested successfully, investigate creating a simple graphical interface with the following buttons:
+
+- Backup Workspace
+- Restore Workspace
+- Launch Lenel
+- View Backup Status
+
+Ideally, I want a single utility that restores my previous workspace whenever I start a new AVD session.
+
+Please guide me step by step, beginning with read-only diagnostic commands. Wait for my results before proceeding to configuration changes. Do not assume configuration file or registry locations without verifying them for my installed OnGuard version. Prefer a supported native Lenel solution if one exists.
+
+Provide complete PowerShell commands that I can copy and paste directly into AVD. If a proposed action requires administrator access or corporate IT approval, clearly identify that requirement.
+
