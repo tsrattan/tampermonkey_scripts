@@ -1,0 +1,336 @@
+# Project: Unified Security Systems Excel Search
+
+## 1. Project Objective
+
+Build a professional, standalone HTML-based application that searches across multiple worksheets within a single Excel workbook.
+
+The workbook will contain information from different security systems, including:
+
+- Cameras
+- Electronic Door Release (EDR)
+- Card Readers
+- Alarm Systems
+
+The purpose is to allow an operator to search for a room, area, location, equipment name, Lenel name, friendly name or any other information and immediately see all associated security equipment across the different systems.
+
+For example, searching for "Balcony" should display all matching cameras, EDR devices, card readers and alarms grouped under their respective system headings.
+
+This is an internal workplace utility. Spreadsheet information must remain local and must never be uploaded to external servers.
+
+## 2. Technology and Restrictions
+
+Build the application using:
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- SheetJS (xlsx) for Excel workbook reading.
+
+Restrictions:
+
+- No Python.
+- No backend server.
+- No database server.
+- No administrator privileges.
+- No software installation required on the target PC.
+- Must run locally in Microsoft Edge.
+- Deliver as a standalone HTML file.
+- All spreadsheet processing must happen locally in the browser.
+
+Use a locally bundled copy of the SheetJS library if possible. Avoid relying on external CDN connections because the workplace network may block them.
+
+## 3. Excel Workbook Structure
+
+The user will maintain one consolidated Excel workbook containing multiple worksheets.
+
+Expected worksheets include:
+
+- Cameras
+- EDR
+- Card Readers
+- Alarms
+
+Important:
+
+Do not assume fixed column names or a fixed number of columns.
+
+The worksheets contain actual Lenel system names, friendly names and additional technical and descriptive fields.
+
+Preserve the original data structure.
+
+The application must:
+
+- Read every worksheet.
+- Detect headers automatically where practical.
+- Preserve all columns.
+- Preserve all original cell values.
+- Support different column structures between worksheets.
+- Handle blank cells.
+- Ignore completely empty rows.
+- Retain original Excel row numbers.
+
+Do not modify the source workbook.
+
+## 4. Live Search Functionality
+
+This is the most important feature.
+
+Implement instantaneous incremental searching.
+
+Search must begin as soon as the user enters the first character.
+
+Example:
+
+- User types B: show matching records.
+- User types BA: narrow results.
+- User types BAL: narrow results further.
+- User types BALCONY: show all matching balcony records.
+
+Requirements:
+
+- No Enter key required.
+- No Search button required.
+- Results update immediately with every keystroke.
+- Case-insensitive searching.
+- Partial matching.
+- Search across ALL columns in ALL worksheets.
+- Search Lenel names.
+- Search friendly names.
+- Search descriptions.
+- Search locations and room names.
+- Search equipment IDs and technical fields.
+- Highlight the matching text.
+- Clear results when the search field is cleared.
+
+Allow multiple search words. For example, "Balcony North" should find records containing both words, even if they occur in different columns of the same row.
+
+## 5. Results Presentation
+
+Group results by worksheet/system.
+
+Example:
+
+SEARCH: Balcony
+
+CAMERAS
+- Display matching camera records.
+
+EDR
+- Display matching EDR records.
+
+CARD READERS
+- Display matching card reader records.
+
+ALARMS
+- Display matching alarm records.
+
+For every matching record, display the COMPLETE ORIGINAL ROW.
+
+This is essential.
+
+Do not display only the matching cell or a shortened summary.
+
+Display all original columns and their corresponding values.
+
+Each result should also show:
+
+- System/worksheet name.
+- Original Excel row number.
+- Workbook filename.
+- Highlighted matching text.
+
+Use a clean table-based layout with horizontally scrollable tables where necessary.
+
+Allow individual result records to be expanded or collapsed.
+
+## 6. Search Interface
+
+Create a modern professional interface.
+
+Include:
+
+- Prominent search box at the top.
+- Clear search button.
+- Workbook loading status.
+- Number of matching records.
+- Number of matching records per system.
+- Expand/collapse controls for system groups.
+- Light and dark themes.
+- Responsive layout.
+
+The interface should remain practical for daily use on a workplace desktop.
+
+Avoid unnecessary animations and excessive visual effects.
+
+## 7. Workbook Management
+
+Allow the user to:
+
+- Select an Excel workbook from the local computer.
+- Load a replacement workbook.
+- Reload the workbook when its contents change.
+- Display the currently loaded filename.
+- Remember the last-used workbook where browser permissions permit.
+- Show an informative error if the workbook cannot be accessed.
+
+Support:
+
+- XLSX
+- XLS
+- XLSM
+
+Do not attempt to modify or save changes to the original Excel workbook.
+
+## 8. Search Performance
+
+The workbook may contain many rows and columns.
+
+Therefore:
+
+- Read and index workbook data when the workbook is loaded.
+- Avoid rereading the entire workbook on every keystroke.
+- Search the in-memory data.
+- Update results efficiently.
+- Use debouncing only if genuinely necessary.
+- Avoid freezing the browser interface with larger workbooks.
+
+## 9. Additional Features
+
+Include:
+
+- Export current search results to CSV.
+- Display a no-results message when nothing matches.
+- Show total matching records.
+- Allow sorting results by column where practical.
+- Preserve leading zeros in equipment IDs.
+- Handle numeric and text values correctly.
+- Provide a refresh/reload workbook option.
+
+## 10. Important Data Integrity Requirements
+
+This is security-system reference data.
+
+Accuracy is important.
+
+- Never change original Lenel names.
+- Never change friendly names.
+- Never truncate equipment identifiers.
+- Never silently discard columns.
+- Never merge records from different systems.
+- Clearly identify which worksheet each record originated from.
+- Retain original Excel row numbers.
+- Do not invent missing information.
+
+## 11. Development Approach
+
+Build this project in stages.
+
+Stage 1:
+Create the complete HTML interface using sample data.
+
+Stage 2:
+Implement Excel workbook loading and worksheet detection.
+
+Stage 3:
+Implement live incremental searching across all worksheets and columns.
+
+Stage 4:
+Implement grouped results showing complete original rows.
+
+Stage 5:
+Implement highlighting, sorting, CSV export and theme switching.
+
+Stage 6:
+Test with a sample workbook containing all four security-system worksheets.
+
+Stage 7:
+Optimise performance and test with larger workbooks.
+
+## 12. Testing Requirements
+
+Test the following scenarios:
+
+1. Search for a single character.
+2. Search for a partial room name.
+3. Search for a complete friendly name.
+4. Search for a Lenel equipment identifier.
+5. Search for a term appearing in different columns.
+6. Search for a term appearing in multiple worksheets.
+7. Search for multiple words.
+8. Search with different letter cases.
+9. Search for a term that produces no results.
+10. Clear the search and restore the original state.
+11. Load a replacement workbook.
+12. Handle blank cells and different worksheet column structures.
+
+## Final Deliverable
+
+Produce a fully functional standalone HTML application.
+
+Do not provide just a mock-up or a design demonstration.
+
+The application must actually load Excel workbooks, search their contents and display complete matching rows.
+
+Include clear instructions for running the application in Microsoft Edge without installation or administrator privileges.
+
+Start by building the working prototype. Do not stop after creating the visual interface.
+
+
+### Performance clarification
+
+The workbook contains fewer than 500 records per worksheet, with approximately 2,000 records across all worksheets.
+
+Prioritise simplicity, reliability and maintainability over complex performance optimisation.
+
+Load the workbook into browser memory once and perform live searches against the loaded data.
+
+Do not introduce databases, complex indexing systems, Web Workers or unnecessary caching.
+
+Search results must update immediately as the user types, including from the first character.
+
+### 13. Persistent Local Caching
+
+The Excel data is mostly static and changes infrequently. New records may be added occasionally, but existing records will generally not be removed.
+
+Implement persistent browser-side caching using IndexedDB.
+
+Requirements:
+
+1. On first workbook load, read all worksheets and process all records.
+2. Build an in-memory searchable dataset containing all original row values, column headers, worksheet names and Excel row numbers.
+3. Save the processed dataset in IndexedDB.
+4. On subsequent application launches, reuse the cached dataset when it is valid.
+5. Validate the source workbook against the cached version using a reliable content fingerprint, preferably SHA-256.
+6. If the workbook has changed, automatically rebuild the cache.
+7. Provide a manual Refresh Workbook button.
+8. Display the last cache update date and time.
+9. Handle missing, corrupted or inaccessible cache data gracefully by rebuilding it.
+10. Keep search operations entirely in memory after loading.
+11. Do not modify the original Excel workbook.
+
+Important:
+- The cache must never silently override newer workbook data.
+- If the original workbook cannot be accessed, clearly indicate that cached data is being displayed and show its last verified update time.
+- Do not treat a filename or file modification timestamp alone as proof that the workbook contents are unchanged.
+- Support browser restarts without losing the cache, subject to browser storage policies.
+
+### Fixed OneDrive Workbook Location
+
+The master Excel workbook will remain at a fixed path in the user's mounted OneDrive folder. Its filename will not change.
+
+Implement persistent folder access using the browser File System Access API where supported.
+
+Requirements:
+
+1. Allow the user to select the source folder once.
+2. Remember the directory handle in IndexedDB.
+3. On subsequent launches, attempt to reuse the saved directory handle.
+4. Check and request permission when necessary.
+5. Automatically locate the configured master workbook by its fixed filename.
+6. Read the workbook and validate its content against the cached fingerprint.
+7. Rebuild the IndexedDB cache only when the workbook contents change.
+8. If access permission has expired, show a simple Reconnect Folder button.
+9. Never silently use stale cached data without indicating its verification status.
+10. Provide a fallback file picker for browsers or workplace policies that do not support persistent folder access.
+
+Do not assume that knowing a Windows file path gives browser JavaScript permission to read it.
